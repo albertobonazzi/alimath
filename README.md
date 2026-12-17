@@ -1,13 +1,12 @@
-# Canvas Didattici
+# AliMath
 
-Raccolta di canvas interattivi ed esperimenti didattici per l'apprendimento visivo e pratico della matematica e delle scienze.
+Laboratori interattivi di matematica di Alberto Bonazzi (ITSOS Albe Steiner, Milano), per l'apprendimento visivo e pratico della matematica.
 
 ## 🚀 Live Demo su GitHub Pages
 
 Puoi provare il laboratorio direttamente online al seguente link:
 
-👉 **[https://alidellavita.github.io/Canvas-didattici/](https://alidellavita.github.io/Canvas-didattici/)**
-*(oppure tramite il precedente redirect: [https://biodanzalberto-bot.github.io/Canvas-didattici/](https://biodanzalberto-bot.github.io/Canvas-didattici/))*
+👉 **[https://albertobonazzi.github.io/alimath/](https://albertobonazzi.github.io/alimath/)**
 
 ---
 
@@ -30,6 +29,15 @@ Puoi provare il laboratorio direttamente online al seguente link:
     2. *Convergenza asintotica & Istogramma utilità marginale*: evidenzia visivamente l'asintoto del capitale e il crollo a zero del guadagno incrementale.
   - **Animazione Continua & Quiz Interattivo:** simulazione automatica della convergenza e minigioco a risposta multipla con punteggio e spiegazioni didattiche.
 
+### 3. Il monopolista ($U = R - C$)
+- **File:** [`laboratorio_monopolista.html`](laboratorio_monopolista.html)
+- **Funzionalità:**
+  - **Due grafici allineati sullo stesso asse dei prezzi:** parabola dei ricavi e retta dei costi sopra, parabola dell'utile sotto, con la stessa scala (il segmento fra le curve è lungo quanto la barra dell'utile).
+  - **Cursori per prezzo e costi fissi:** il prezzo si aggancia ai punti critici (pareggi, ricavo massimo, utile massimo, domanda nulla); i costi fissi si leggono sul bordo destro, a p = 80.
+  - **Posizioni reciproche parabola-retta:** secante, tangente ed esterna al variare dei costi fissi; tangente parallela ai costi nel punto di utile massimo.
+  - **Obiettivo di utile:** retta orizzontale U = U₀ e prezzi corrispondenti (immagine e controimmagine).
+  - **Pensato anche per il cellulare:** cursori fissi in fondo allo schermo.
+
 ---
 
 ## 🛠️ Come aggiungere nuovi laboratori
@@ -42,4 +50,4 @@ Puoi provare il laboratorio direttamente online al seguente link:
    git push
    ```
 3. Il nuovo file sarà subito accessibile su:
-   `https://biodanzalberto-bot.github.io/Canvas-didattici/laboratorio_nuovo.html`
+   `https://albertobonazzi.github.io/alimath/laboratorio_nuovo.html`

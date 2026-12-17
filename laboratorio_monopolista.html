@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il monopolista</title>
+<meta name="claude:search" content="Laboratorio interattivo di matematica: si sposta il prezzo di vendita di un prodotto e si vedono insieme la parabola dei ricavi, la retta dei costi e la parabola dell'utile. Due grafici allineati sullo stesso asse dei prezzi, cursori per prezzo e costi fissi, commenti che compaiono nei punti critici (pareggio, ricavo massimo, utile massimo, tangenza). Simile a un simulatore di economia per la scuola superiore.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0b1f4b,#e8ecf7);--mute:light-dark(#4a5a80,#a3b0d1);--band:#0b1f4b;--soft:light-dark(#f1f4fa,#0f1a3a);--line:light-dark(#d5dcea,#22325f);--rev:light-dark(#1f5fd6,#7aa5ff);--cost:light-dark(#d26f00,#ffab4d);--gain:light-dark(#12924a,#3ddc84);--loss:light-dark(#d7263d,#ff5c6c);--acc:light-dark(#6d28d9,#b69cff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff;padding:26px 0 22px}
+header h1{font-size:clamp(34px,6vw,52px);font-weight:800}
+header p{margin:8px 0 0;max-width:68ch;color:#cfd8f0;font-size:17px}
+header b{color:#fff}
+</style>
+<header>
+  <div class="wrap">
+    <h1>Il monopolista</h1>
+    <p>Marta è l'unica a vendere <b>quelle</b> felpe: può scegliere il prezzo, ma se lo alza perde clienti. A che prezzo le conviene vendere?</p>
+  </div>
+</header>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;padding:22px 20px 10px}
+[hidden]{display:none!important}
+#mini{display:none;margin:0 0 2px;font-size:14px;justify-content:space-between;gap:8px}
+#mini span{font-weight:800}
+@media(max-width:900px){
+.lab{grid-template-columns:minmax(0,1fr);padding-bottom:170px}
+#ctrl{position:fixed;left:0;right:0;bottom:0;z-index:5;border-radius:16px 16px 0 0;padding:10px 16px calc(8px + env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -4px 18px rgba(11,31,75,.22)}
+#ctrl .ctl+.ctl{margin-top:2px}
+#ctrl label{font-size:14px}#ctrl label span{font-size:19px}
+#ctrl input[type=range]{height:34px}
+#mini{display:flex}
+}
+.side{display:flex;flex-direction:column;gap:14px;align-self:start}
+@media(min-width:901px){.side{position:sticky;top:12px}}
+.box{background:var(--soft);border-radius:14px;padding:16px}
+.ctl label{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:15px}
+.ctl label span{font-family:"Red Hat Display";font-size:24px;font-weight:800}
+.ctl+.ctl{margin-top:14px}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button,.chk{font:600 15px "Red Hat Text";min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chk{display:inline-flex;align-items:center;gap:8px}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nums div{font-size:13px;color:var(--mute)}
+.nums b{display:block;font:800 22px "Red Hat Display";color:var(--ink)}
+.nums .u{grid-column:1/-1}
+.nums .u b{font-size:34px}
+.nums #ng{font-size:20px}
+#note{border-left:6px solid var(--acc);background:var(--soft);border-radius:0 14px 14px 0;padding:14px 16px;min-height:96px}
+#note h3{font-size:19px;margin-bottom:4px}
+#note p{margin:0}
+.g h2{font-size:20px;margin:6px 0 2px}
+.g p.cap{margin:0 0 4px;color:var(--mute);font-size:14px}
+svg{display:block;width:100%;font-family:"Red Hat Text";font-size:12px}
+.sample{font-size:13px;color:var(--mute);margin:4px 0 0}
+</style>
+<main class="wrap lab">
+  <section class="g" id="graphs">
+    <h2>Ricavi e costi</h2>
+    <p class="cap">L'utile è la distanza verticale fra la parabola dei ricavi e la retta dei costi.</p>
+    <svg id="g1" role="img" aria-label="Grafico di ricavi e costi in funzione del prezzo"></svg>
+    <h2>Utile</h2>
+    <p class="cap">Stessa scala del grafico sopra: la barra qui sotto è lunga esattamente quanto il segmento di sopra.</p>
+    <svg id="g2" role="img" aria-label="Grafico dell'utile in funzione del prezzo"></svg>
+  </section>
+
+  <aside class="side">
+    <div class="box" id="ctrl">
+      <p id="mini"><b id="mh"></b><span id="mu"></span></p>
+      <div class="ctl">
+        <label for="p">Prezzo di una felpa <span id="pv"></span></label>
+        <input type="range" id="p" min="0" max="80" step="1">
+      </div>
+      <div class="ctl">
+        <label for="F">Costi fissi al mese <span id="Fv"></span></label>
+        <input type="range" id="F" min="0" max="6000" step="100">
+      </div>
+      <div class="ctl" id="gctl" hidden>
+        <label for="G">Obiettivo di utile U₀ <span id="Gv"></span></label>
+        <input type="range" id="G" min="0" max="5000" step="100">
+      </div>
+    </div>
+    <div class="box">
+      <div class="pre" style="margin-top:0">
+        <button id="e1" type="button">Esempio 1: senza costi fissi</button>
+        <button id="e2" type="button">Esempio 2: laboratorio (2500 €)</button>
+        <label class="chk"><input type="checkbox" id="t"> Tangente parallela</label>
+        <label class="chk"><input type="checkbox" id="g"> Obiettivo di utile</label>
+      </div>
+    </div>
+    <div id="note" aria-live="polite"><h3></h3><p></p></div>
+    <div class="box nums">
+      <div>Felpe vendute q<b id="nq"></b></div>
+      <div>Ricavo R<b id="nr"></b></div>
+      <div>Costi C<b id="nc"></b></div>
+      <div>Ricavo massimo possibile<b>8.000 €</b></div>
+      <div class="u">Utile U<b id="nu"></b></div>
+      <div class="u" id="ngw" hidden>Prezzi con utile U₀<b id="ng"></b></div>
+    </div>
+    <p class="sample">Dati di fantasia, pensati per l'esercizio.</p>
+  </aside>
+</main>
+
+<style>
+.model{padding:18px 20px 30px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
+.model h2{font-size:26px;margin-bottom:10px}
+.model ul,.model ol{margin:0;padding-left:1.2em}
+.model li{margin:6px 0}
+.f{font:700 18px "Red Hat Display";background:var(--soft);border-radius:10px;padding:10px 14px;margin:0 0 10px}
+.k{color:var(--acc);font-weight:700}
+</style>
+<section class="wrap model">
+  <div>
+    <h2>Il modello</h2>
+    <p class="f">q = 400 − 5p</p>
+    <ul>
+      <li><b>400</b> sono i clienti potenziali: quanti prenderebbero la felpa se fosse gratis.</li>
+      <li><b>5</b> sono i clienti persi per ogni euro in più di prezzo. A 80 € nessuno compra.</li>
+    </ul>
+    <p class="f">R = p · q &nbsp;&nbsp; C = 20 · q + F</p>
+    <ul>
+      <li>Ogni felpa costa a Marta <b>20 €</b> fra felpa e stampa.</li>
+      <li><b>F</b> sono i costi fissi del mese (affitto, macchina): si pagano comunque.</li>
+    </ul>
+    <p class="f">U = R − C = (p − 20)(400 − 5p) − F</p>
+    <p>L'<span class="k">utile</span> è il guadagno che resta a Marta dopo aver pagato tutti i costi: margine su ogni felpa per felpe vendute, meno i costi fissi.</p>
+  </div>
+  <div>
+    <h2>Domande da esplorare</h2>
+    <ol>
+      <li>Con l'esempio 1, per quali prezzi l'utile è zero? Perché proprio quei due?</li>
+      <li>A quale prezzo l'utile è massimo? E il ricavo? Coincidono?</li>
+      <li>Passa all'esempio 2. Come cambia l'intervallo dei prezzi convenienti? Il prezzo migliore cambia?</li>
+      <li>Alza i costi fissi finché la retta dei costi tocca la parabola in un solo punto. Quanto valgono? Che cosa vuol dire per Marta?</li>
+      <li>Un concorrente vende a 35 € e Marta non può superarlo. Quale prezzo sceglie, e quanto guadagna?</li>
+      <li>Accendi la tangente parallela: dove tocca la parabola dei ricavi?</li>
+      <li>Accendi l'obiettivo di utile: a quali prezzi Marta guadagna 2500 €? E 4500 €? E 5000 €?</li>
+    </ol>
+  </div>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const st={p:35,F:0,t:false,g:false,U0:2500};
+const groots=()=>{if(!st.g)return[];const d=900-(st.F+st.U0)/5;if(d<0)return[];const s=Math.sqrt(d);return d===0?[50]:[50-s,50+s]};
+const q=p=>Math.max(0,400-5*p), R=p=>p*q(p), C=p=>20*q(p)+st.F, U=p=>R(p)-C(p);
+const eur=n=>Math.round(n).toLocaleString('it-IT')+' €';
+const num=n=>Number.isInteger(n)?String(n):n.toFixed(2).replace('.',',');
+const roots=()=>{const d=900-st.F/5;if(d<0)return[];const s=Math.sqrt(d);return d===0?[50]:[50-s,50+s]};
+const near=a=>Math.abs(st.p-a)<1e-9;
+
+function setP(v){
+  v=+v;
+  for(const a of [20,40,50,80,...roots(),...groots()]) if(Math.abs(v-a)<0.8){v=a;break}
+  st.p=v; render();
+}
+
+function note(){
+  const F=st.F, u=U(st.p), r=roots();
+  if(F>4500) return ['Retta esterna','Con costi fissi oltre 4500 € la retta dei costi sta sempre sopra la parabola dei ricavi: a nessun prezzo Marta guadagna. Il laboratorio non sta in piedi.'];
+  if(F===4500) return near(50)?['Tangenza: costo fisso massimo','La retta dei costi tocca la parabola in un solo punto. Solo a 50 € Marta pareggia: 4500 € è il costo fisso più alto che può sostenere.']:['Retta tangente','Con 4500 € di costi fissi la retta dei costi è tangente alla parabola dei ricavi. Porta il prezzo a 50 €: è l\'unico prezzo senza perdita.'];
+  if(near(50)) return ['Utile massimo: '+eur(u),'Qui la distanza fra la parabola dei ricavi e la retta dei costi è massima: la tangente alla parabola è parallela alla retta dei costi.'+(F>0?' I costi fissi abbassano l\'utile, ma non spostano il prezzo migliore.':'')];
+  if(near(40)) return ['Ricavo massimo, utile no','A 40 € Marta incassa il massimo, 8000 €. Ma alzando ancora un po\' il prezzo perde qualche cliente e risparmia sul costo delle felpe: l\'utile cresce fino a 50 €.'];
+  if(near(20)) return F===0?['Pareggio: prezzo = costo','A 20 € il prezzo è uguale al costo di una felpa: nessun margine, utile zero. Sotto questo prezzo ogni felpa venduta è una perdita.']:['Prezzo = costo di una felpa','Nessun margine sulle felpe, e i costi fissi restano tutti da pagare: la perdita è proprio '+eur(F)+'.'];
+  if(near(80)) return F===0?['Pareggio: domanda nulla','A 80 € nessuno compra: ricavi e costi sono entrambi zero. Sopra questo prezzo il modello non ha senso.']:['Domanda nulla','A 80 € nessuno compra. Non ci sono ricavi né costi per le felpe, ma restano i costi fissi: perdita di '+eur(F)+'.'];
+  if(r.length===2&&near(r[0])) return ['Primo pareggio','Ricavi = costi, utile zero. Sotto '+num(r[0])+' € il margine su ogni felpa non basta a coprire i costi fissi.'];
+  if(r.length===2&&near(r[1])) return ['Secondo pareggio','Ricavi = costi, utile zero. Sopra '+num(r[1])+' € i clienti sono troppo pochi.'];
+  const dir=st.p<50?'Alzando il prezzo l\'utile cresce.':'Abbassando il prezzo l\'utile cresce.';
+  return u>=0?['In guadagno','La parabola dei ricavi sta sopra la retta dei costi: l\'utile è la lunghezza del segmento verde. '+dir]:['In perdita','La retta dei costi sta sopra la parabola dei ricavi (segmento rosso). '+dir];
+}
+
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+
+function plot(id,yMin,yMax,step,mark,body,post){
+  const svg=$(id), W=svg.clientWidth||600, ml=50, mr=26, mt=12, mb=34, pw=W-ml-mr;
+  const k=Math.min(Math.max(pw*0.3,110),230), ph=(yMax-yMin)*k/10000, H=ph+mt+mb;
+  const X=p=>ml+p/80*pw, Y=v=>mt+(yMax-v)/(yMax-yMin)*ph;
+  const path=(f,a=0,b=80)=>{let s='';for(let p=a;p<=b+1e-9;p+=0.5)s+=(s?'L':'M')+X(p).toFixed(1)+','+Y(f(p)).toFixed(1);return s};
+  let g='<defs><clipPath id="c'+id+'"><rect x="'+ml+'" y="'+(mt-6)+'" width="'+(pw+8)+'" height="'+(ph+12)+'"/></clipPath></defs>';
+  for(let p=0;p<=80;p+=10) g+='<line x1="'+X(p)+'" x2="'+X(p)+'" y1="'+mt+'" y2="'+(mt+ph)+'" stroke="var(--line)"/><text x="'+X(p)+'" y="'+(mt+ph+16)+'" text-anchor="middle" fill="var(--mute)">'+p+'</text>';
+  for(let v=yMin;v<=yMax;v+=step) g+='<line x1="'+ml+'" x2="'+(ml+pw)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"'+(v===0?' stroke-width="2" stroke="var(--mute)"':' stroke="var(--line)"')+'/><text x="'+(ml-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" fill="var(--mute)">'+v.toLocaleString('it-IT')+'</text>';
+  g+='<text x="'+(ml+pw)+'" y="'+(H-2)+'" text-anchor="end" fill="var(--mute)">prezzo p (€)</text>';
+  const mp=mark.p, my=Math.min(Math.max(Y(mark.v),mt),mt+ph), lb=num(mp)+' €', lw=lb.length*7.5+16;
+  g+='<line x1="'+X(mp)+'" x2="'+X(mp)+'" y1="'+my+'" y2="'+(mt+ph)+'" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="4 4"/>';
+  g+='<g clip-path="url(#c'+id+')">'+body(X,Y,path)+'</g>';
+  g+='<rect x="'+(X(mp)-lw/2)+'" y="'+(mt+ph+3)+'" width="'+lw+'" height="20" rx="10" fill="var(--acc)"/><text x="'+X(mp)+'" y="'+(mt+ph+17)+'" text-anchor="middle" fill="var(--bg)" font-weight="700">'+lb+'</text>';
+  if(post) g+=post(X,Y,mt+ph);
+  svg.setAttribute('viewBox','0 0 '+W+' '+H); svg.style.height=H+'px'; svg.innerHTML=g;
+  return {X,Y};
+}
+
+function fMark(X,Y,v,lb,up){
+  if(!st.F) return '';
+  const x=X(80), y=Y(v), w=lb.length*7.5+16;
+  return '<line x1="'+x+'" x2="'+x+'" y1="'+Y(0)+'" y2="'+y+'" stroke="var(--acc)" stroke-width="9" stroke-linecap="round" opacity=".75"/><circle cx="'+x+'" cy="'+y+'" r="6" fill="var(--acc)"/><rect x="'+(x-12-w)+'" y="'+(up?y-26:y+6)+'" width="'+w+'" height="20" rx="10" fill="var(--acc)"/><text x="'+(x-12-w/2)+'" y="'+(up?y-12:y+20)+'" text-anchor="middle" fill="var(--bg)" font-weight="700">'+lb+'</text>';
+}
+
+function draw(){
+  const p=st.p, r=roots(), u=U(p), col=u>=0?'var(--gain)':'var(--loss)';
+  plot('g1',0,14000,2000,{p,v:Math.min(R(p),C(p))},(X,Y,path)=>{
+    let s='';
+    if(r.length===2){let poly='';for(let x=r[0];x<=r[1]+1e-9;x+=0.5)poly+=X(x)+','+Y(R(x))+' ';poly+=X(r[1])+','+Y(R(r[1]))+' '+X(r[1])+','+Y(C(r[1]))+' '+X(r[0])+','+Y(C(r[0]));s+='<polygon points="'+poly+'" fill="var(--gain)" opacity=".14"/>'}
+    s+='<path d="'+path(C)+'" fill="none" stroke="var(--cost)" stroke-width="3"/>';
+    s+='<path d="'+path(R)+'" fill="none" stroke="var(--rev)" stroke-width="3"/>';
+    if(st.t){const T=x=>R(50)-100*(x-50);s+='<path d="M'+X(0)+','+Y(T(0))+'L'+X(80)+','+Y(T(80))+'" stroke="var(--acc)" stroke-width="2" stroke-dasharray="6 5"/><circle cx="'+X(50)+'" cy="'+Y(R(50))+'" r="5" fill="var(--acc)"/><text x="'+X(79)+'" y="'+(Y(T(79))-10)+'" text-anchor="end" fill="var(--acc)" font-weight="700" stroke="var(--bg)" stroke-width="4" paint-order="stroke">tangente parallela ai costi</text>'}
+    for(const x of r) s+='<circle cx="'+X(x)+'" cy="'+Y(R(x))+'" r="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>';
+    s+='<line x1="'+X(p)+'" x2="'+X(p)+'" y1="'+Y(C(p))+'" y2="'+Y(R(p))+'" stroke="'+col+'" stroke-width="5" stroke-linecap="round"/>';
+    s+='<circle cx="'+X(p)+'" cy="'+Y(R(p))+'" r="5" fill="var(--rev)"/><circle cx="'+X(p)+'" cy="'+Y(C(p))+'" r="5" fill="var(--cost)"/>';
+    s+=fMark(X,Y,st.F,'F = '+eur(st.F));
+    s+='<text x="'+X(13)+'" y="'+(Y(R(13))-6)+'" text-anchor="end" fill="var(--rev)" font-weight="700" font-size="13">ricavi R(p)</text>';
+    s+='<text x="'+X(2)+'" y="'+(Y(C(2))-10)+'" fill="var(--cost)" font-weight="700" font-size="13">costi C(p)</text>';
+    return s;
+  });
+  plot('g2',-5000,5000,2500,{p,v:Math.min(u,0)},(X,Y,path)=>{
+    let s='';
+    if(r.length===2){let poly=X(r[0])+','+Y(0)+' ';for(let x=r[0];x<=r[1]+1e-9;x+=0.5)poly+=X(x)+','+Y(U(x))+' ';poly+=X(r[1])+','+Y(0);s+='<polygon points="'+poly+'" fill="var(--gain)" opacity=".18"/>'}
+    const z=Y(0);
+    s+='<clipPath id="cup"><rect x="0" y="0" width="99999" height="'+z+'"/></clipPath><clipPath id="cdn"><rect x="0" y="'+z+'" width="99999" height="99999"/></clipPath>';
+    s+='<path d="'+path(U)+'" fill="none" stroke="var(--gain)" stroke-width="3" clip-path="url(#cup)"/>';
+    s+='<path d="'+path(U)+'" fill="none" stroke="var(--loss)" stroke-width="3" clip-path="url(#cdn)"/>';
+    s+='<line x1="'+X(50)+'" x2="'+X(50)+'" y1="'+Y(0)+'" y2="'+Y(U(50))+'" stroke="var(--acc)" stroke-dasharray="3 4"/>';
+    for(const x of r) s+='<circle cx="'+X(x)+'" cy="'+Y(0)+'" r="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>';
+    s+='<line x1="'+X(p)+'" x2="'+X(p)+'" y1="'+Y(0)+'" y2="'+Y(u)+'" stroke="'+col+'" stroke-width="5" stroke-linecap="round"/><circle cx="'+X(p)+'" cy="'+Y(u)+'" r="6" fill="'+col+'"/>';
+    s+=fMark(X,Y,-st.F,'−F = −'+eur(st.F),st.F>3500);
+    s+='<text x="'+X(64)+'" y="'+(Y(U(64))-10)+'" fill="var(--ink)" font-weight="700" font-size="13" stroke="var(--bg)" stroke-width="4" paint-order="stroke">utile U(p)</text>';
+    if(st.g){const yg=Y(st.U0);s+='<line x1="0" x2="99999" y1="'+yg+'" y2="'+yg+'" stroke="var(--acc)" stroke-width="2" stroke-dasharray="8 5"/><text x="'+X(1)+'" y="'+(yg-7)+'" fill="var(--acc)" font-weight="700" font-size="13" stroke="var(--bg)" stroke-width="4" paint-order="stroke">U₀ = '+eur(st.U0)+'</text>';for(const x of groots())s+='<circle cx="'+X(x)+'" cy="'+yg+'" r="6" fill="var(--bg)" stroke="var(--acc)" stroke-width="3"/>'}
+    return s;
+  },(X,Y,b)=>{
+    let s='';
+    for(const x of groots()){const lb=num(Math.round(x*100)/100)+' €',w=lb.length*7.5+16;s+='<line x1="'+X(x)+'" x2="'+X(x)+'" y1="'+Y(st.U0)+'" y2="'+b+'" stroke="var(--acc)" stroke-width="1.2" stroke-dasharray="2 4"/><rect x="'+(X(x)-w/2)+'" y="'+(b+3)+'" width="'+w+'" height="20" rx="10" fill="var(--bg)" stroke="var(--acc)" stroke-width="2"/><text x="'+X(x)+'" y="'+(b+17)+'" text-anchor="middle" fill="var(--acc)" font-weight="700">'+lb+'</text>'}
+    return s;
+  });
+}
+
+function render(){
+  const p=st.p;
+  $('p').value=p; $('F').value=st.F; $('t').checked=st.t; $('g').checked=st.g; $('G').value=st.U0;
+  $('gctl').hidden=$('ngw').hidden=!st.g; $('Gv').textContent=eur(st.U0);
+  const gr=groots(); $('ng').textContent=gr.length===2?num(Math.round(gr[0]*100)/100)+' € e '+num(Math.round(gr[1]*100)/100)+' €':gr.length===1?'solo 50 € (vertice)':'nessuno: l\'utile massimo è '+eur(4500-st.F);
+  const lab=document.querySelector('.lab'); lab.style.paddingBottom=matchMedia('(max-width:900px)').matches?($('ctrl').offsetHeight+24)+'px':'';
+  $('pv').textContent=num(p)+' €'; $('Fv').textContent=eur(st.F);
+  $('nq').textContent=(Number.isInteger(q(p))?'':'≈ ')+Math.round(q(p));
+  $('nr').textContent=eur(R(p)); $('nc').textContent=eur(C(p));
+  const u=U(p), nu=$('nu'); nu.textContent=eur(u); nu.style.color=u>=0?'var(--gain)':'var(--loss)';
+  const [h,t]=note(); $('note').querySelector('h3').textContent=h;
+  $('mh').textContent=h; $('mu').textContent='U = '+eur(u); $('mu').style.color=nu.style.color; $('note').querySelector('p').textContent=t;
+  draw();
+}
+
+$('p').addEventListener('input',e=>setP(e.target.value));
+$('F').addEventListener('input',e=>{st.F=+e.target.value;setP(st.p)});
+$('t').addEventListener('change',e=>{st.t=e.target.checked;render()});
+$('g').addEventListener('change',e=>{st.g=e.target.checked;render()});
+$('G').addEventListener('input',e=>{st.U0=+e.target.value;render()});
+$('e1').addEventListener('click',()=>{st.F=0;st.p=35;render()});
+$('e2').addEventListener('click',()=>{st.F=2500;st.p=35;render()});
+const ro=new ResizeObserver(()=>draw()); ro.observe($('graphs'));
+const mo=new MutationObserver(()=>draw()); mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+window.claude?.hot?.snapshot?.(()=>({...st}));
+const start=d=>{if(d&&typeof d.p==='number'){st.p=d.p;st.F=d.F|0;st.t=!!d.t;st.g=!!d.g;if(typeof d.U0==='number')st.U0=d.U0}render()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
