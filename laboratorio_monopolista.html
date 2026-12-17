@@ -74,6 +74,9 @@ svg{display:block;width:100%;font-family:"Red Hat Text";font-size:12px}
 </style>
 <main class="wrap lab">
   <section class="g" id="graphs">
+    <h2>Domanda</h2>
+    <p class="cap">Quante felpe vende Marta a ogni prezzo: q = 400 − 5p.</p>
+    <svg id="g0" role="img" aria-label="Grafico della domanda in funzione del prezzo"></svg>
     <h2>Ricavi e costi</h2>
     <p class="cap">L'utile è la distanza verticale fra la parabola dei ricavi e la retta dei costi.</p>
     <svg id="g1" role="img" aria-label="Grafico di ricavi e costi in funzione del prezzo"></svg>
@@ -131,6 +134,7 @@ svg{display:block;width:100%;font-family:"Red Hat Text";font-size:12px}
   <div>
     <h2>Il modello</h2>
     <p class="f">q = 400 − 5p</p>
+    <p>Da un sondaggio: a 20 € si vendono 300 felpe, a 60 € solo 100. La retta per questi due punti è la <b>funzione domanda</b>.</p>
     <ul>
       <li><b>400</b> sono i clienti potenziali: quanti prenderebbero la felpa se fosse gratis.</li>
       <li><b>5</b> sono i clienti persi per ogni euro in più di prezzo. A 80 € nessuno compra.</li>
@@ -146,6 +150,7 @@ svg{display:block;width:100%;font-family:"Red Hat Text";font-size:12px}
   <div>
     <h2>Domande da esplorare</h2>
     <ol>
+      <li>Che prezzo deve fissare Marta per vendere esattamente 200 felpe? E 150?</li>
       <li>Con l'esempio 1, per quali prezzi l'utile è zero? Perché proprio quei due?</li>
       <li>A quale prezzo l'utile è massimo? E il ricavo? Coincidono?</li>
       <li>Passa all'esempio 2. Come cambia l'intervallo dei prezzi convenienti? Il prezzo migliore cambia?</li>
@@ -190,9 +195,9 @@ function note(){
 
 function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
 
-function plot(id,yMin,yMax,step,mark,body,post){
+function plot(id,yMin,yMax,step,mark,body,post,phk){
   const svg=$(id), W=svg.clientWidth||600, ml=50, mr=26, mt=12, mb=34, pw=W-ml-mr;
-  const k=Math.min(Math.max(pw*0.3,110),230), ph=(yMax-yMin)*k/10000, H=ph+mt+mb;
+  const k=Math.min(Math.max(pw*0.3,110),230), ph=phk?k*phk:(yMax-yMin)*k/10000, H=ph+mt+mb;
   const X=p=>ml+p/80*pw, Y=v=>mt+(yMax-v)/(yMax-yMin)*ph;
   const path=(f,a=0,b=80)=>{let s='';for(let p=a;p<=b+1e-9;p+=0.5)s+=(s?'L':'M')+X(p).toFixed(1)+','+Y(f(p)).toFixed(1);return s};
   let g='<defs><clipPath id="c'+id+'"><rect x="'+ml+'" y="'+(mt-6)+'" width="'+(pw+8)+'" height="'+(ph+12)+'"/></clipPath></defs>';
@@ -216,6 +221,18 @@ function fMark(X,Y,v,lb,up){
 
 function draw(){
   const p=st.p, r=roots(), u=U(p), col=u>=0?'var(--gain)':'var(--loss)';
+  plot('g0',0,400,100,{p,v:q(p)},(X,Y,path)=>{
+    let s='<path d="'+path(q)+'" fill="none" stroke="var(--ink)" stroke-width="3"/>';
+    s+='<circle cx="'+X(0)+'" cy="'+Y(400)+'" r="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><circle cx="'+X(80)+'" cy="'+Y(0)+'" r="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>';
+    s+='<text x="'+X(4)+'" y="'+(Y(q(4))+34)+'" fill="var(--mute)" font-size="12">400 clienti potenziali</text>';
+    s+='<text x="'+X(79)+'" y="'+Y(115)+'" text-anchor="end" fill="var(--mute)" font-size="12">a 80 € nessuno compra</text>';
+    s+='<text x="'+X(42)+'" y="'+(Y(q(42))-10)+'" fill="var(--ink)" font-weight="700" font-size="13" stroke="var(--bg)" stroke-width="4" paint-order="stroke">domanda q(p)</text>';
+    s+='<circle cx="'+X(p)+'" cy="'+Y(q(p))+'" r="6" fill="var(--acc)"/>';
+    return s;
+  },(X,Y,b)=>{
+    const yq=Y(q(p)), lb=String(Math.round(q(p))), w=lb.length*8+14;
+    return '<line x1="'+X(0)+'" x2="'+X(p)+'" y1="'+yq+'" y2="'+yq+'" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="4 4"/><rect x="'+(X(0)-w-4)+'" y="'+(yq-10)+'" width="'+w+'" height="20" rx="10" fill="var(--acc)"/><text x="'+(X(0)-4-w/2)+'" y="'+(yq+4)+'" text-anchor="middle" fill="var(--bg)" font-weight="700">'+lb+'</text>';
+  },0.55);
   plot('g1',0,14000,2000,{p,v:Math.min(R(p),C(p))},(X,Y,path)=>{
     let s='';
     if(r.length===2){let poly='';for(let x=r[0];x<=r[1]+1e-9;x+=0.5)poly+=X(x)+','+Y(R(x))+' ';poly+=X(r[1])+','+Y(R(r[1]))+' '+X(r[1])+','+Y(C(r[1]))+' '+X(r[0])+','+Y(C(r[0]));s+='<polygon points="'+poly+'" fill="var(--gain)" opacity=".14"/>'}
