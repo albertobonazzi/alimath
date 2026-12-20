@@ -4,6 +4,8 @@
 
 Laboratori interattivi di matematica di Alberto Bonazzi (ITSOS Albe Steiner, Milano), per l'apprendimento visivo e pratico della matematica.
 
+*Interactive math labs by Alberto Bonazzi, math teacher in Milan, Italy. The home page is in Italian and English; the labs are currently in Italian.*
+
 ## 🚀 Live Demo su GitHub Pages
 
 Puoi provare il laboratorio direttamente online al seguente link:
