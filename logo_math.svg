@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<circle cx="100" cy="100" r="91" fill="#fff" stroke="#2a86c8" stroke-width="7"/>
+
+<path d="M100 14 L117 76 L83 76 Z" fill="#3fa9e6" stroke="#d7263d" stroke-width="5" stroke-linejoin="round"/>
+<path d="M100 186 L115 126 L85 126 Z" fill="#3fa9e6" stroke="#d7263d" stroke-width="5" stroke-linejoin="round"/>
+<path d="M76 94 Q52 88 34 54 Q38 122 78 118 Z" fill="#3fa9e6" stroke="#d7263d" stroke-width="5" stroke-linejoin="round"/>
+<path d="M124 94 Q148 88 166 54 Q162 122 122 118 Z" fill="#3fa9e6" stroke="#d7263d" stroke-width="5" stroke-linejoin="round"/>
+<circle cx="100" cy="102" r="27" fill="#3fa9e6" stroke="#d7263d" stroke-width="5"/>
+<circle cx="100" cy="102" r="16" fill="#3fa9e6" stroke="#9b1c2c" stroke-width="4"/>
+<rect x="118" y="160" width="74" height="30" rx="15" fill="#2a86c8"/><text x="155" y="181" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#fff">math</text></svg>

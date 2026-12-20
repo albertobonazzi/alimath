@@ -1,3 +1,5 @@
+<p align="center"><img src="logo_math.svg" alt="AliMath" width="140"></p>
+
 # AliMath
 
 Laboratori interattivi di matematica di Alberto Bonazzi (ITSOS Albe Steiner, Milano), per l'apprendimento visivo e pratico della matematica.
